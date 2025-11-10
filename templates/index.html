@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GI Disease Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #F8FAFB;
+            color: #1A1A1A;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #E5E7EB;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1A1A1A;
+        }
+        
+        .logo-text p {
+            font-size: 13px;
+            color: #6B7280;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        
+        .upload-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 20px;
+        }
+        
+        .upload-zone {
+            border: 2px dashed #D1D5DB;
+            border-radius: 8px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #FAFBFC;
+        }
+        
+        .upload-zone:hover {
+            border-color: #2563EB;
+            background: #F0F7FF;
+        }
+        
+        .upload-zone.dragover {
+            border-color: #2563EB;
+            background: #EFF6FF;
+        }
+        
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            background: #EFF6FF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .upload-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1A1A1A;
+            margin-bottom: 8px;
+        }
+        
+        .upload-hint {
+            font-size: 13px;
+            color: #6B7280;
+        }
+        
+        .preview-section {
+            margin-top: 24px;
+            display: none;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+            display: block;
+            margin: 16px auto;
+        }
+        
+        .btn-primary {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #1D4ED8;
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #E5E7EB;
+            border-top-color: #2563EB;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 15px;
+            color: #6B7280;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .result-header {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .result-status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #ECFDF5;
+            color: #059669;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        
+        .diagnosis-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 16px;
+        }
+        
+        .confidence-section {
+            margin-bottom: 20px;
+        }
+        
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .confidence-label-text {
+            color: #6B7280;
+            font-weight: 500;
+        }
+        
+        .confidence-value {
+            color: #1A1A1A;
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #F3F4F6;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #2563EB;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: #F9FAFB;
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #6B7280;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            padding: 24px;
+        }
+        
+        .card-header {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .detail-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .detail-content {
+            font-size: 14px;
+            color: #1A1A1A;
+            line-height: 1.6;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-top: 4px;
+        }
+        
+        .badge-green { background: #ECFDF5; color: #059669; }
+        .badge-yellow { background: #FEF3C7; color: #D97706; }
+        .badge-orange { background: #FED7AA; color: #C2410C; }
+        .badge-red { background: #FEE2E2; color: #DC2626; }
+        .badge-blue { background: #EFF6FF; color: #2563EB; }
+        
+        .prediction-list {
+            list-style: none;
+        }
+        
+        .prediction-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #F9FAFB;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .prediction-item:hover {
+            background: #F3F4F6;
+        }
+        
+        .prediction-rank {
+            width: 28px;
+            height: 28px;
+            background: #2563EB;
+            color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .prediction-name {
+            flex: 1;
+            font-size: 14px;
+            color: #1A1A1A;
+        }
+        
+        .prediction-confidence {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2563EB;
+            margin-left: 12px;
+        }
+        
+        .prediction-bar {
+            height: 4px;
+            background: #F3F4F6;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .prediction-bar-fill {
+            height: 100%;
+            background: #2563EB;
+            border-radius: 2px;
+            transition: width 0.8s ease;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #F3F4F6;
+            font-size: 14px;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #6B7280;
+        }
+        
+        .info-value {
+            color: #1A1A1A;
+            font-weight: 500;
+        }
+        
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .quality-item {
+            text-align: center;
+            padding: 12px;
+            background: #F9FAFB;
+            border-radius: 8px;
+        }
+        
+        .quality-label {
+            font-size: 12px;
+            color: #6B7280;
+            margin-bottom: 4px;
+        }
+        
+        .quality-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1A1A1A;
+        }
+        
+        .alert {
+            background: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+        
+        .alert-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #92400E;
+            margin-bottom: 8px;
+        }
+        
+        .alert-text {
+            font-size: 13px;
+            color: #92400E;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px 16px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quality-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">GI</div>
+                <div class="logo-text">
+                    <h1>GI Disease Detection</h1>
+                    <p>AI-Powered Diagnostic System</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="upload-card">
+            <h2 class="card-title">Upload Medical Image</h2>
+            
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Click to upload or drag and drop</div>
+                <div class="upload-hint">PNG, JPG or JPEG (MAX. 16MB)</div>
+            </div>
+            
+            <div class="preview-section" id="previewSection">
+                <img id="previewImage" class="preview-image" alt="Preview">
+            </div>
+            
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            
+            <div style="text-align: center; margin-top: 24px;">
+                <button class="btn-primary" id="analyzeBtn" onclick="analyzeImage()" disabled>
+                    Analyze Image
+                </button>
+            </div>
+        </div>
+        
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing image...</div>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="result-header">
+                <div class="result-status">Analysis Complete</div>
+                <h2 class="diagnosis-name" id="diagnosisName"></h2>
+                
+                <div class="confidence-section">
+                    <div class="confidence-label">
+                        <span class="confidence-label-text">Confidence</span>
+                        <span class="confidence-value" id="confidenceValue"></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="certaintyLevel">-</div>
+                        <div class="stat-label">Certainty</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="processingTime">-</div>
+                        <div class="stat-label">Processing Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">95.2%</div>
+                        <div class="stat-label">Model Accuracy</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-header">Clinical Details</h3>
+                    <div id="clinicalDetails"></div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-header">Top Predictions</h3>
+                    <ul class="prediction-list" id="predictionList"></ul>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-header">Image Analysis</h3>
+                    <div id="imageAnalysis"></div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-header">Prediction Statistics</h3>
+                    <div id="predictionStats"></div>
+                </div>
+            </div>
+            
+            <div class="alert">
+                <div class="alert-title">Medical Disclaimer</div>
+                <div class="alert-text">
+                    This AI analysis is for informational purposes only and should not replace professional medical diagnosis. 
+                    Always consult with qualified healthcare providers for proper medical evaluation and treatment.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedFile = null;
+        let startTime = null;
+        
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const previewSection = document.getElementById('previewSection');
+        const previewImage = document.getElementById('previewImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingState = document.getElementById('loadingState');
+        const results = document.getElementById('results');
+        
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+        
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                alert('Please select a valid image file');
+                return;
+            }
+            
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewSection.style.display = 'block';
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function analyzeImage() {
+            if (!selectedFile) return;
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            startTime = Date.now();
+            loadingState.style.display = 'block';
+            results.style.display = 'none';
+            analyzeBtn.disabled = true;
+            
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const processingTime = ((Date.now() - startTime) / 1000).toFixed(2);
+                loadingState.style.display = 'none';
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    analyzeBtn.disabled = false;
+                    return;
+                }
+                
+                displayResults(data, processingTime);
+            })
+            .catch(error => {
+                loadingState.style.display = 'none';
+                alert('Error: ' + error);
+                analyzeBtn.disabled = false;
+            });
+        }
+        
+        function getSeverityBadge(severity) {
+            const badges = {
+                'Normal': 'badge-green',
+                'Low': 'badge-yellow',
+                'Low to Moderate': 'badge-orange',
+                'Moderate': 'badge-orange',
+                'Moderate to High': 'badge-red',
+                'High': 'badge-red',
+                'Critical': 'badge-red',
+                'N/A': 'badge-blue',
+                'Procedural': 'badge-blue'
+            };
+            return badges[severity] || 'badge-orange';
+        }
+        
+        function displayResults(data, processingTime) {
+            document.getElementById('diagnosisName').textContent = data.predicted_disease;
+            document.getElementById('confidenceValue').textContent = (data.confidence * 100).toFixed(1) + '%';
+            document.getElementById('certaintyLevel').textContent = data.prediction_stats.certainty;
+            document.getElementById('processingTime').textContent = processingTime + 's';
+            
+            setTimeout(() => {
+                document.getElementById('progressFill').style.width = (data.confidence * 100) + '%';
+            }, 100);
+            
+            // Clinical Details
+            const details = data.disease_details;
+            const severityBadge = getSeverityBadge(details.severity);
+            document.getElementById('clinicalDetails').innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-title">Description</div>
+                    <div class="detail-content">${details.description}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">Severity & Category</div>
+                    <div class="detail-content">
+                        <span class="badge ${severityBadge}">${details.severity}</span>
+                        <span class="badge badge-blue">${details.category}</span>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">Recommendation</div>
+                    <div class="detail-content">${details.recommendation}</div>
+                </div>
+            `;
+            
+            // Top Predictions
+            let predictionsHtml = '';
+            data.top_predictions.forEach((pred, index) => {
+                predictionsHtml += `
+                    <li>
+                        <div class="prediction-item">
+                            <span class="prediction-rank">${index + 1}</span>
+                            <span class="prediction-name">${pred.disease}</span>
+                            <span class="prediction-confidence">${(pred.confidence * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="prediction-bar">
+                            <div class="prediction-bar-fill" style="width: ${pred.confidence * 100}%"></div>
+                        </div>
+                    </li>
+                `;
+            });
+            document.getElementById('predictionList').innerHTML = predictionsHtml;
+            
+            // Image Analysis
+            const quality = data.image_analysis.quality_metrics;
+            document.getElementById('imageAnalysis').innerHTML = `
+                <div class="quality-grid">
+                    <div class="quality-item">
+                        <div class="quality-label">Quality Score</div>
+                        <div class="quality-value">${quality.quality_score}%</div>
+                    </div>
+                    <div class="quality-item">
+                        <div class="quality-label">Brightness</div>
+                        <div class="quality-value">${quality.brightness}</div>
+                    </div>
+                    <div class="quality-item">
+                        <div class="quality-label">Contrast</div>
+                        <div class="quality-value">${quality.contrast}</div>
+                    </div>
+                    <div class="quality-item">
+                        <div class="quality-label">Sharpness</div>
+                        <div class="quality-value">${quality.sharpness}</div>
+                    </div>
+                    <div class="quality-item">
+                        <div class="quality-label">Dimensions</div>
+                        <div class="quality-value">${data.image_analysis.dimensions}</div>
+                    </div>
+                    <div class="quality-item">
+                        <div class="quality-label">File Size</div>
+                        <div class="quality-value">${data.image_analysis.file_size} KB</div>
+                    </div>
+                </div>
+            `;
+            
+            // Prediction Statistics
+            document.getElementById('predictionStats').innerHTML = `
+                <div class="info-row">
+                    <span class="info-label">Certainty Level</span>
+                    <span class="info-value">${data.prediction_stats.certainty}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Entropy Score</span>
+                    <span class="info-value">${data.prediction_stats.entropy}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Classes Analyzed</span>
+                    <span class="info-value">${data.prediction_stats.total_classes}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Model Type</span>
+                    <span class="info-value">PSE-CNN</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Timestamp</span>
+                    <span class="info-value">${new Date().toLocaleString()}</span>
+                </div>
+            `;
+            
+            results.style.display = 'block';
+            analyzeBtn.disabled = false;
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
